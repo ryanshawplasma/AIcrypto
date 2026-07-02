@@ -1,0 +1,29 @@
+mdl 1.6;
+
+// GoldAccent.mdl — Aether Ledger : DAO Citadel
+// Bright 24-karat gold accent material for levitating magnetic plates
+// and structural trim on the DAO Citadel tower.
+
+import ::df::*;
+import ::state::*;
+import ::math::*;
+
+export material GoldAccent(
+    color  base_color     = color(0.96, 0.76, 0.12),
+    color  emissive_color = color(0.48, 0.38, 0.06),
+    float  roughness      = 0.07
+) = let {
+    bsdf gold = df::simple_glossy_bsdf(
+        roughness_u: roughness,
+        tint:        base_color,
+        mode:        df::scatter_reflect
+    );
+} in material(
+    surface: material_surface(
+        scattering: gold,
+        emission: material_emission(
+            emission:  df::diffuse_edf(),
+            intensity: emissive_color
+        )
+    )
+);

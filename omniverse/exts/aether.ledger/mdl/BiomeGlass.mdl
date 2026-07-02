@@ -1,0 +1,34 @@
+mdl 1.6;
+
+// BiomeGlass.mdl — Aether Ledger : Yield Orchard
+// Translucent glass enclosure for floating biome spheres.
+// Thin-film iridescent tint; partial transmission for an ethereal biome look.
+
+import ::df::*;
+import ::state::*;
+import ::math::*;
+
+export material BiomeGlass(
+    color tint      = color(0.65, 0.90, 1.00),
+    float roughness = 0.00,
+    float ior       = 1.52,
+    float opacity   = 0.22
+) = let {
+    bsdf glass = df::simple_glossy_bsdf(
+        roughness_u: roughness,
+        tint:        tint,
+        mode:        df::scatter_reflect_transmit
+    );
+} in material(
+    surface: material_surface(
+        scattering: glass,
+        emission: material_emission(
+            emission:  df::diffuse_edf(),
+            intensity: tint * 0.06
+        )
+    ),
+    geometry: material_geometry(
+        cutout_opacity: opacity
+    ),
+    ior: color(ior)
+);

@@ -1,0 +1,378 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Theme Variables ────────────────────────────────────────────────────── */
+:root,
+[data-theme="cyberpunk"] {
+  --t-bg:        #0d1117;
+  --t-panel:     #161b22;
+  --t-border:    #30363d;
+  --t-green:     #3fb950;
+  --t-amber:     #d29922;
+  --t-red:       #f85149;
+  --t-purple:    #a371f7;
+  --t-blue:      #58a6ff;
+  --t-text:      #e6edf3;
+  --t-muted:     #7d8590;
+  --t-corner:    #58a6ff;
+  --t-scanline:  rgba(0,0,0,0.02);
+  --t-blur:      0px;
+  color-scheme: dark;
+}
+
+[data-theme="synthwave"] {
+  --t-bg:        #130025;
+  --t-panel:     #1c0038;
+  --t-border:    #3d0075;
+  --t-green:     #f472b6;
+  --t-amber:     #c084fc;
+  --t-red:       #38bdf8;
+  --t-purple:    #fb923c;
+  --t-blue:      #f472b6;
+  --t-text:      #f0d8ff;
+  --t-muted:     #7c5a96;
+  --t-corner:    #f472b6;
+  --t-scanline:  rgba(244,114,182,0.01);
+  --t-blur:      0px;
+  color-scheme: dark;
+}
+
+[data-theme="quantum"] {
+  --t-bg:        #0e1016;
+  --t-panel:     rgba(22,22,30,0.85);
+  --t-border:    #2a2a3c;
+  --t-green:     #6ee7b7;
+  --t-amber:     #fcd34d;
+  --t-red:       #fca5a5;
+  --t-purple:    #c4b5fd;
+  --t-blue:      #93c5fd;
+  --t-text:      #f0f0f8;
+  --t-muted:     #6b7280;
+  --t-corner:    #6ee7b7;
+  --t-scanline:  transparent;
+  --t-blur:      14px;
+  color-scheme: dark;
+}
+
+[data-theme="daylight"] {
+  --t-bg:        #f1f5f9;
+  --t-panel:     #ffffff;
+  --t-border:    #e2e8f0;
+  --t-green:     #16a34a;
+  --t-amber:     #d97706;
+  --t-red:       #dc2626;
+  --t-purple:    #7c3aed;
+  --t-blue:      #2563eb;
+  --t-text:      #0f172a;
+  --t-muted:     #64748b;
+  --t-corner:    #2563eb;
+  --t-scanline:  transparent;
+  --t-blur:      0px;
+  color-scheme: light;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+html { font-size: 14px; }
+
+body {
+  margin: 0;
+  background-color: var(--t-bg);
+  color: var(--t-text);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--t-bg); }
+::-webkit-scrollbar-thumb { background: var(--t-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--t-muted); }
+
+/* ─── CRT Scanlines ──────────────────────────────────────────────────────── */
+.scanlines::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--t-scanline) 2px,
+    var(--t-scanline) 4px
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ─── Synthwave horizon glow ─────────────────────────────────────────────── */
+[data-theme="synthwave"] body::after {
+  content: '';
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 160px;
+  background: linear-gradient(to top, rgba(244,114,182,0.06) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Neon text utilities — softer glow, better readability ─────────────── */
+.neon-green  { color: var(--t-green);  text-shadow: 0 0 5px color-mix(in srgb, var(--t-green)  28%, transparent); }
+.neon-amber  { color: var(--t-amber);  text-shadow: 0 0 5px color-mix(in srgb, var(--t-amber)  28%, transparent); }
+.neon-red    { color: var(--t-red);    text-shadow: 0 0 5px color-mix(in srgb, var(--t-red)    28%, transparent); }
+.neon-purple { color: var(--t-purple); text-shadow: 0 0 5px color-mix(in srgb, var(--t-purple) 28%, transparent); }
+.neon-blue   { color: var(--t-blue);   text-shadow: 0 0 5px color-mix(in srgb, var(--t-blue)   28%, transparent); }
+
+/* ─── Panel ──────────────────────────────────────────────────────────────── */
+.cyber-panel {
+  background: var(--t-panel);
+  border: 1px solid var(--t-border);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+[data-theme="quantum"] .cyber-panel {
+  backdrop-filter: blur(var(--t-blur));
+  -webkit-backdrop-filter: blur(var(--t-blur));
+}
+
+.cyber-panel::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 14px; height: 14px;
+  border-top: 2px solid var(--t-corner);
+  border-left: 2px solid var(--t-corner);
+  border-radius: 2px 0 0 0;
+  transition: border-color 0.4s ease;
+  opacity: 0.7;
+}
+
+.cyber-panel-amber::after { border-color: var(--t-amber); }
+.cyber-panel-purple::after { border-color: var(--t-purple); }
+
+/* ─── Daylight theme overrides ───────────────────────────────────────────── */
+[data-theme="daylight"] .neon-green  { text-shadow: none; font-weight: 600; }
+[data-theme="daylight"] .neon-amber  { text-shadow: none; font-weight: 600; }
+[data-theme="daylight"] .neon-red    { text-shadow: none; font-weight: 600; }
+[data-theme="daylight"] .neon-purple { text-shadow: none; font-weight: 600; }
+[data-theme="daylight"] .neon-blue   { text-shadow: none; font-weight: 600; }
+
+[data-theme="daylight"] .cyber-panel {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  border-radius: 8px;
+}
+[data-theme="daylight"] .cyber-panel::after {
+  border-width: 3px;
+  border-radius: 4px 0 0 0;
+  width: 12px;
+  height: 12px;
+}
+[data-theme="daylight"] .scanlines::before { display: none; }
+
+[data-theme="daylight"] ::-webkit-scrollbar-track { background: #f1f5f9; }
+[data-theme="daylight"] ::-webkit-scrollbar-thumb { background: #cbd5e1; }
+[data-theme="daylight"] ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ─── Synthwave retro grid background ───────────────────────────────────── */
+[data-theme="synthwave"] .bubble-canvas-bg {
+  background-image:
+    linear-gradient(rgba(163,113,247,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163,113,247,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center center;
+}
+
+/* ─── Quantum glassmorphism drawer ───────────────────────────────────────── */
+[data-theme="quantum"] .inspection-drawer {
+  background: rgba(14, 14, 18, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-left: 1px solid rgba(110, 231, 183, 0.18);
+}
+
+/* ─── Scrollbar (slightly more visible) ─────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--t-border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--t-muted); }
+
+/* ─── Focus ring — visible across all themes ─────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--t-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+[data-theme="daylight"] *:focus-visible { outline-color: var(--t-blue); }
+
+/* ─── Cyber-panel hover state ────────────────────────────────────────────── */
+.cyber-panel-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cyber-panel-hover:hover {
+  border-color: var(--t-blue) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--t-blue) 20%, transparent);
+}
+
+/* ─── Border glow utilities ──────────────────────────────────────────────── */
+.border-glow-green { box-shadow: 0 0 0 1px var(--t-green), inset 0 0 8px color-mix(in srgb, var(--t-green) 8%, transparent); }
+.border-glow-blue  { box-shadow: 0 0 0 1px var(--t-blue),  inset 0 0 8px color-mix(in srgb, var(--t-blue)  8%, transparent); }
+.border-glow-red   { box-shadow: 0 0 0 1px var(--t-red),   inset 0 0 8px color-mix(in srgb, var(--t-red)   8%, transparent); }
+
+/* ─── Skeleton shimmer ───────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400% 0; }
+  100% { background-position:  400% 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--t-border) 25%,
+    color-mix(in srgb, var(--t-panel) 60%, var(--t-border)) 50%,
+    var(--t-border) 75%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* ─── Animation keyframes ────────────────────────────────────────────────── */
+@keyframes pulseGreen {
+  0%, 100% { opacity: 1;   box-shadow: 0 0 5px var(--t-green); }
+  50%       { opacity: 0.7; box-shadow: 0 0 14px var(--t-green); }
+}
+@keyframes pulseRed {
+  0%, 100% { opacity: 1;   box-shadow: 0 0 5px var(--t-red); }
+  50%       { opacity: 0.7; box-shadow: 0 0 14px var(--t-red); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes scan {
+  0%   { background-position: 0% 0%; }
+  100% { background-position: 0% 100%; }
+}
+@keyframes glow {
+  0%, 100% { text-shadow: 0 0 3px currentColor; }
+  50%       { text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; }
+}
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes slideInDown {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bubblePulse {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50%       { opacity: 1;    transform: scale(1.04); }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes progressFill {
+  from { width: 0%; }
+}
+
+.animate-slide-in-right { animation: slideInRight 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-slide-in-down  { animation: slideInDown  0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-bubble-pulse   { animation: bubblePulse 2s ease-in-out infinite; }
+.animate-fade-in        { animation: fadeIn 0.2s ease-out forwards; }
+.animate-count          { animation: countUp 0.15s ease-out forwards; }
+
+/* ─── Progress bar fill animation ───────────────────────────────────────── */
+.progress-bar-fill { animation: progressFill 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .skeleton { animation: none; background: var(--t-border); }
+}
+
+/* ─── Nav button base (shared by header nav buttons) ────────────────────── */
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--t-border);
+  color: var(--t-muted);
+  font-family: monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  background: transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+.nav-btn:hover {
+  color: var(--t-text);
+  border-color: var(--t-muted);
+  background: color-mix(in srgb, var(--t-text) 5%, transparent);
+}
+.nav-btn-accent {
+  color: var(--t-green);
+  border-color: color-mix(in srgb, var(--t-green) 35%, transparent);
+  background: color-mix(in srgb, var(--t-green) 8%, transparent);
+}
+.nav-btn-accent:hover {
+  color: var(--t-green);
+  border-color: color-mix(in srgb, var(--t-green) 60%, transparent);
+  background: color-mix(in srgb, var(--t-green) 14%, transparent);
+}
+
+/* ─── Icon-only nav button ───────────────────────────────────────────────── */
+.nav-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid var(--t-border);
+  color: var(--t-muted);
+  font-size: 13px;
+  cursor: pointer;
+  background: transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.nav-icon-btn:hover {
+  color: var(--t-text);
+  border-color: var(--t-muted);
+  background: color-mix(in srgb, var(--t-text) 6%, transparent);
+}
+
+/* ─── Nav separator ──────────────────────────────────────────────────────── */
+.nav-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--t-border);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+/* ─── Header shadow ──────────────────────────────────────────────────────── */
+.header-shadow {
+  box-shadow: 0 1px 0 var(--t-border), 0 2px 12px color-mix(in srgb, var(--t-bg) 80%, transparent);
+}

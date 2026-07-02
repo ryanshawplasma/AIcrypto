@@ -1,0 +1,39 @@
+mdl 1.6;
+
+// BiomeCrystal.mdl — Aether Ledger : Yield Orchard
+// Bioluminescent crystalline cone material for inner biome formations.
+// Neon violet base (bull) — swap base_color / emissive_color to cyan for bear.
+
+import ::df::*;
+import ::state::*;
+import ::math::*;
+
+export material BiomeCrystal(
+    color base_color     = color(0.55, 0.00, 0.95),
+    color emissive_color = color(0.44, 0.00, 0.76),
+    float roughness      = 0.02,
+    float ior            = 1.62
+) = let {
+    bsdf diffuse = df::diffuse_reflection_bsdf(
+        tint: base_color
+    );
+    bsdf specular = df::simple_glossy_bsdf(
+        roughness_u: roughness,
+        tint:        color(1.0, 1.0, 1.0),
+        mode:        df::scatter_reflect
+    );
+    bsdf combined = df::weighted_layer(
+        weight: 0.88,
+        layer:  specular,
+        base:   diffuse
+    );
+} in material(
+    surface: material_surface(
+        scattering: combined,
+        emission: material_emission(
+            emission:  df::diffuse_edf(),
+            intensity: emissive_color * 3.0
+        )
+    ),
+    ior: color(ior)
+);

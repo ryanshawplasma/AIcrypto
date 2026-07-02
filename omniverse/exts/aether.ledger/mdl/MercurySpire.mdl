@@ -1,0 +1,35 @@
+mdl 1.6;
+
+// MercurySpire.mdl — Aether Ledger : DAO Citadel
+// Liquid-mercury conductor for the shapeshifting citadel spires.
+// High metallic, near-zero roughness — looks like reflective liquid chrome.
+// Color inputs are overridden at material instantiation for regime theming:
+//   Bull  →  gold   (0.82, 0.70, 0.10)
+//   Bear  →  dark   (0.10, 0.08, 0.16)
+//   Neut  →  silver (0.76, 0.82, 0.88)
+
+import ::df::*;
+import ::state::*;
+import ::math::*;
+
+export material MercurySpire(
+    color  base_color     = color(0.76, 0.82, 0.88),
+    color  emissive_color = color(0.15, 0.16, 0.17),
+    float  roughness      = 0.035,
+    float  anisotropy     = 0.0
+) = let {
+    bsdf metal = df::simple_glossy_bsdf(
+        roughness_u: roughness,
+        roughness_v: roughness * (1.0 + anisotropy),
+        tint:        base_color,
+        mode:        df::scatter_reflect
+    );
+} in material(
+    surface: material_surface(
+        scattering: metal,
+        emission: material_emission(
+            emission:  df::diffuse_edf(),
+            intensity: emissive_color
+        )
+    )
+);

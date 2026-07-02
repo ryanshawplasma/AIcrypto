@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+websockets
+httpx
+anthropic
+sqlalchemy[asyncio]
+aiosqlite
+python-dotenv
+pydantic
+pydantic-settings
+python-dateutil
+feedparser
+ccxt
+pytest
+pytest-asyncio
+# NVIDIA Omniverse — 3D market visualisation (Nucleus push uses httpx REST API)
+usd-core

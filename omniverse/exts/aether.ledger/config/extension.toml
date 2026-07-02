@@ -1,0 +1,67 @@
+[package]
+title       = "Aether Ledger — Crypto Metaverse (Three Zones)"
+description = """
+Photorealistic Web3 DeFi metaverse on OpenUSD / NVIDIA Omniverse:
+
+  Zone 1 — Liquidity Chasm      (X=0)
+    Real-time order-book canyon: glowing obsidian bid-wall vs crimson ask-wall,
+    glass trading platforms suspended by energy beams, LERP spot-price sphere.
+
+  Zone 2 — DeFi Yield Orchards  (X=−300, Y=+80 — floating)
+    Fibonacci spiral glass biomes in a twilight sky; bioluminescent neon-violet
+    and cyan crystalline cones pulsing with live DeFi yield / price data.
+
+  Zone 3 — Liquid DAO Citadel   (X=+300)
+    Shapeshifting mercury-chrome twin spires that split apart on volatility
+    spikes; gold magnetic plates levitate at heights driven by trading volume;
+    neon hologram ring scales with active mega-whale count.
+"""
+version     = "2.0.0"
+authors     = ["Aether Ledger"]
+keywords    = ["crypto", "metaverse", "usd", "omniverse", "defi", "dao", "yield", "orderbook"]
+category    = "Simulation"
+
+# ─── Kit extension dependencies ──────────────────────────────────────────────
+[dependencies]
+"omni.kit.uiapp"                = {}
+"omni.usd"                      = {}
+"omni.kit.viewport.utility"     = {}
+"omni.kit.notification_manager" = {}
+"omni.ui"                       = {}
+"omni.kit.app"                  = {}
+
+# ─── Python module registration ───────────────────────────────────────────────
+[[python.module]]
+name = "aether.ledger"
+
+# ─── Python pip requirements (auto-installed by Kit on first load) ─────────────
+[python.pipapi]
+requirements     = ["polars>=0.20.0", "websockets>=12.0"]
+use_online_index = true
+
+# ─── Extension settings ───────────────────────────────────────────────────────
+[settings]
+
+# ── Shared ────────────────────────────────────────────────────────────────────
+exts."aether.ledger".ws_url               = "ws://localhost:8080/ws"
+exts."aether.ledger".mega_whale_threshold = 1_000_000.0
+
+# ── Zone 1 — Liquidity Chasm ──────────────────────────────────────────────────
+exts."aether.ledger".z_scale              = 0.08
+exts."aether.ledger".lerp_speed           = 10.0
+exts."aether.ledger".canyon_half_width    = 6.0
+exts."aether.ledger".block_height         = 3.5
+exts."aether.ledger".wall_min_depth       = 0.5
+exts."aether.ledger".wall_log_scale       = 9.0
+exts."aether.ledger".price_tick_depth     = 0.75
+exts."aether.ledger".sphere_hover_height  = 4.5
+exts."aether.ledger".sphere_radius        = 1.2
+
+# ── Zone 2 — DeFi Yield Orchards ──────────────────────────────────────────────
+exts."aether.ledger".orchard_max_biomes   = 8      # coins → biomes (sorted by 24h vol)
+exts."aether.ledger".orchard_biome_spread = 45.0   # Fibonacci spiral radius multiplier
+exts."aether.ledger".orchard_apy_scale    = 1.4    # |change_24h| → crystal height
+
+# ── Zone 3 — Liquid DAO Citadel ───────────────────────────────────────────────
+exts."aether.ledger".citadel_spire_height = 110.0  # spire cylinder height (world-units)
+exts."aether.ledger".citadel_vol_scale    = 0.45   # volatility % → spire separation

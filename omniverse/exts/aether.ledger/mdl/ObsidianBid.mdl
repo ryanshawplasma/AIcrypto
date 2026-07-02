@@ -1,0 +1,94 @@
+mdl 1.6;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ObsidianBid.mdl
+// Photorealistic volcanic obsidian glass for Bid-side liquidity blocks.
+// Properties: near-zero diffuse albedo, high-IOR Fresnel coat, deep-blue
+//             specular highlight, faint emissive edge glow (cyan trace).
+// ─────────────────────────────────────────────────────────────────────────────
+
+import ::df::*;
+import ::state::*;
+import ::math::*;
+import ::anno::*;
+import ::tex::*;
+
+export material ObsidianBid(
+
+    color base_color         = color(0.008, 0.012, 0.045)
+        [[ ::anno::display_name("Base Absorption Color"),
+           ::anno::description("Near-black obsidian body colour") ]],
+
+    float roughness          = 0.035
+        [[ ::anno::hard_range(0.0, 1.0),
+           ::anno::display_name("Surface Roughness"),
+           ::anno::description("0 = mirror glass, 1 = matte") ]],
+
+    float ior                = 1.82
+        [[ ::anno::soft_range(1.0, 3.0),
+           ::anno::display_name("Index of Refraction"),
+           ::anno::description("Volcanic glass ≈ 1.82") ]],
+
+    color specular_tint      = color(0.55, 0.72, 1.00)
+        [[ ::anno::display_name("Specular Tint"),
+           ::anno::description("Blue-cold highlight for bid blocks") ]],
+
+    color emission_color     = color(0.10, 0.40, 1.00)
+        [[ ::anno::display_name("Edge Glow Color"),
+           ::anno::description("Subtle cyan rim emission") ]],
+
+    float emission_intensity = 3200.0
+        [[ ::anno::soft_range(0.0, 50000.0),
+           ::anno::display_name("Emission Intensity (nits)") ]],
+
+    float emission_mask_exp  = 6.0
+        [[ ::anno::soft_range(1.0, 20.0),
+           ::anno::display_name("Fresnel Emission Mask Exponent"),
+           ::anno::description("Higher = glow concentrated at grazing angles") ]]
+
+) [[
+    ::anno::display_name("Obsidian Bid — Aether Ledger"),
+    ::anno::description("Volcanic obsidian glass for bid-side liquidity canyon walls"),
+    ::anno::version(1, 0, 0),
+    ::anno::author("Aether Ledger Core")
+]]
+= let {
+    // ── Geometry normal ───────────────────────────────────────────────────────
+    float3 ng = state::normal();
+
+    // ── Fresnel emission mask — glows at grazing angles ───────────────────────
+    float  facing   = math::dot(state::direction(), ng);
+    float  rim_mask = math::pow(math::max(0.0, 1.0 - math::abs(facing)), emission_mask_exp);
+
+    // ── Reflective layer: microfacet GGX on top of deep substrate ─────────────
+    bsdf reflect_layer = df::microfacet_ggx_vcavities_bsdf(
+        roughness_u : roughness,
+        roughness_v : roughness,
+        tint        : specular_tint,
+        mode        : df::scatter_reflect
+    );
+
+    bsdf diffuse_base = df::diffuse_reflection_bsdf(
+        roughness : 0.0,
+        tint      : base_color
+    );
+
+    bsdf surface_bsdf = df::fresnel_layer(
+        ior    : ior,
+        weight : 1.0,
+        layer  : reflect_layer,
+        base   : diffuse_base,
+        normal : ng
+    );
+} in material(
+    surface: material_surface(
+        scattering: surface_bsdf,
+        emission:   material_emission(
+            emission  : df::diffuse_edf(),
+            intensity : emission_color * (emission_intensity * rim_mask)
+        )
+    ),
+    geometry: material_geometry(
+        normal: ng
+    )
+);

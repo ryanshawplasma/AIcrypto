@@ -1,0 +1,161 @@
+#usda 1.0
+(
+    defaultPrim  = "AetherLedger"
+    doc          = "Aether Ledger — Crypto Metaverse  |  Three Zones"
+    metersPerUnit = 0.01
+    upAxis       = "Y"
+)
+
+def Xform "AetherLedger" (
+    kind = "assembly"
+)
+{
+    # ══════════════════════════════════════════════════════════════════════════
+    # Environment — covers the full three-zone world
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def Scope "Environment"
+    {
+        # Deep-space twilight sky — dark indigo/violet so all three zones pop
+        def DomeLight "SkyDome" (
+            prepend apiSchemas = ["ShapingAPI"]
+        )
+        {
+            float  inputs:intensity = 350
+            color3f inputs:color    = (0.03, 0.01, 0.09)
+            token  visibility       = "inherited"
+        }
+
+        # Directional key light — cool blue-white from upper-left
+        def DistantLight "KeyLight"
+        {
+            float   inputs:intensity = 2800
+            color3f inputs:color     = (0.78, 0.90, 1.00)
+            float   xformOp:rotateX  = -50
+            float   xformOp:rotateY  = 35
+            uniform token[] xformOpOrder = ["xformOp:rotateX", "xformOp:rotateY"]
+        }
+
+        # Fill light — warm violet from below/right (rim lighting on all zones)
+        def DistantLight "FillLight"
+        {
+            float   inputs:intensity = 700
+            color3f inputs:color     = (0.30, 0.10, 0.55)
+            float   xformOp:rotateX  = 40
+            float   xformOp:rotateY  = -65
+            uniform token[] xformOpOrder = ["xformOp:rotateX", "xformOp:rotateY"]
+        }
+
+        # Neon accent back-fill — teal, grazes all three zones from behind
+        def DistantLight "NeonFill"
+        {
+            float   inputs:intensity = 400
+            color3f inputs:color     = (0.00, 0.65, 0.80)
+            float   xformOp:rotateX  = 20
+            float   xformOp:rotateY  = 180
+            uniform token[] xformOpOrder = ["xformOp:rotateX", "xformOp:rotateY"]
+        }
+    }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # Zone 1 — Liquidity Chasm (Trading Canyon)
+    # Centre: X=0, Y=0, Z=0  — canyon runs along the Z axis
+    # Populated at runtime by canyon_generator.py + price_node.py
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def Xform "LiquidityCanyon"
+    {
+        def Xform "LeftWall"  {}    # bid depth blocks
+        def Xform "RightWall" {}    # ask depth blocks
+
+        # Canyon floor (600 long × 400 wide dark reflective slab)
+        def Mesh "CanyonFloor"
+        {
+            float3[] points = [
+                (-200, 0, -300), ( 200, 0, -300),
+                ( 200, 0,  300), (-200, 0,  300)
+            ]
+            int[]    faceVertexCounts  = [4]
+            int[]    faceVertexIndices = [0, 3, 2, 1]
+            normal3f[] normals         = [(0,1,0),(0,1,0),(0,1,0),(0,1,0)]
+            uniform token subdivisionScheme = "none"
+        }
+    }
+
+    def Xform "PriceNode"
+    {
+        def Sphere "SpotSphere"
+        {
+            double   radius             = 1.2
+            double3  xformOp:translate  = (0, 4.5, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # Zone 2 — DeFi Yield Orchards
+    # Zone origin: X=-300, Y=80, Z=0  (floating far-left)
+    # Populated at runtime by yield_orchard.py
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def Xform "YieldOrchard" (
+        doc = "Floating Fibonacci biomes — bioluminescent DeFi yield crystals"
+    )
+    {
+        double3 xformOp:translate  = (-300, 80, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        # Zone fill light: violet twilight glow from above
+        def SphereLight "OrchardGlow"
+        {
+            float   inputs:intensity = 8000
+            color3f inputs:color     = (0.45, 0.15, 0.90)
+            float   inputs:radius    = 6.0
+            double3 xformOp:translate  = (0, 35, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # Zone 3 — Liquid DAO Citadel
+    # Zone origin: X=+300, Y=0, Z=0  (standing tower far-right)
+    # Populated at runtime by dao_citadel.py
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def Xform "DAOCitadel" (
+        doc = "Shapeshifting mercury spires — market-regime governance tower"
+    )
+    {
+        double3 xformOp:translate  = (300, 0, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        # Citadel light: positioned above the spire tips
+        def SphereLight "CitadelLight"
+        {
+            float   inputs:intensity = 18000
+            color3f inputs:color     = (0.76, 0.82, 0.88)
+            float   inputs:radius    = 5.0
+            double3 xformOp:translate  = (0, 135, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+        }
+    }
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # World ground plane — spans all three zones  (−600 .. +600)
+    # ══════════════════════════════════════════════════════════════════════════
+
+    def Mesh "WorldFloor"
+    {
+        float3[] points = [
+            (-700, 0, -400), (700, 0, -400),
+            ( 700, 0,  400), (-700, 0,  400)
+        ]
+        int[]    faceVertexCounts  = [4]
+        int[]    faceVertexIndices = [0, 3, 2, 1]
+        normal3f[] normals         = [(0,1,0),(0,1,0),(0,1,0),(0,1,0)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    # ── Metadata store for DataLink overlays ──────────────────────────────────
+    def Scope "Overlays" {}
+}
